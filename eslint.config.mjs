@@ -6,7 +6,14 @@ import { defineConfig } from "eslint/config";
 
 export default defineConfig([
   {
-    ignores: ["package-lock.json"],
+    ignores: [
+      "aulas/**",
+      ".agents/**",
+      ".codex/**",
+      "generated/**",
+      "coverage/**",
+      "package-lock.json",
+    ],
   },
   {
     files: ["**/*.{js,mjs,cjs}"],

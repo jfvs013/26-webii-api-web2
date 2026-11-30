@@ -1,14 +1,13 @@
-﻿import { ValidationError } from "../errors/ValidationError.js";
+import { ValidationError } from "../errors/AppError.js";
 
 /**
  * Valida dados HTTP e disponibiliza os valores parseados ao controller.
- *
  * @param {import("zod").ZodType} schema - Schema Zod a aplicar.
- * @param {"body"|"params"|"query"} [source="body"] - Fonte dos dados.
+ * @param {"body"|"params"|"query"} [source="body"] - Fonte dos dados da requisição.
  * @returns {import("express").RequestHandler} Middleware de validação.
  */
 export default function validate(schema, source = "body") {
-  return (req, res, next) => {
+  return (req, _res, next) => {
     const result = schema.safeParse(req[source]);
 
     if (!result.success) {
@@ -20,14 +19,12 @@ export default function validate(schema, source = "body") {
       return next(new ValidationError("Dados de entrada inválidos", details));
     }
 
-    // Express 5 expõe req.query por getter.
-    // Por isso, query deve ir para res.locals.
+    // Express 5 expõe req.query como getter: não tente sobrescrevê-lo.
     if (source === "query") {
-      res.locals.query = result.data;
+      _res.locals.query = result.data;
     } else {
       req[source] = result.data;
     }
-
     return next();
   };
 }
