@@ -13,9 +13,38 @@ permissions:
   contents: read
 
 jobs:
+  # Verificações rápidas que não precisam de banco de dados.
+  quality:
+    name: Qualidade
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Configurar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar estilo (lint)
+        run: npm run lint
+
+      - name: Verificar formatação
+        run: npm run format:check
+
+      - name: Validar o schema do Prisma
+        run: npx prisma validate
+
   test:
     name: Executar testes
     runs-on: ubuntu-latest
+    # Só começa depois que o job quality passa.
+    needs: quality
 
     # O banco de testes vem de um secret; nenhuma credencial fica no arquivo.
     env:
@@ -41,6 +70,5 @@ jobs:
       - name: Aplicar as migrações no banco de testes
         run: npm run db:migrate
 
-      # Enquanto a atividade da aula 12 está pendente, roda as regressões e a prática.
-      - name: Executar os testes
-        run: npm run test:pratica
+      - name: Executar a suíte completa
+        run: npm test
